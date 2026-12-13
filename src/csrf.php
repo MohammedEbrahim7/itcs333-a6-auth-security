@@ -8,18 +8,22 @@ declare(strict_types=1);
 
 function csrf_token(): string
 {
-    // TODO: return the session's CSRF token, generating one if absent
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
-    return '';
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
 }
 
 function csrf_validate(?string $token): bool
 {
-    // TODO: return true when $token matches the session's token
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
-    return false;
+    if (!is_string($token) || $token === '' || empty($_SESSION['csrf_token'])) {
+        return false;
+    }
+    return hash_equals($_SESSION['csrf_token'], $token);
 }
